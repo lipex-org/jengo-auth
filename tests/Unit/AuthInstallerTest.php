@@ -120,6 +120,7 @@ final class AuthInstallerTest extends TestCase
         $this->assertFileExists($this->testConfig);
         $configContent = file_get_contents($this->testConfig);
         $this->assertStringContainsString('InertiaModifier', $configContent);
+        $this->assertMatchesRegularExpression("/'renderer'\s*=>\s*'inertia'/", $configContent);
 
         $stubsTarget = ROOTPATH . 'resources/js/inertia/pages/auth';
         $this->assertDirectoryExists($stubsTarget);

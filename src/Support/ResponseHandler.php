@@ -32,7 +32,7 @@ class ResponseHandler
             return $this->modifier;
         }
 
-        $modifierClass = config('Auth')->responseModifier ?? UniversalModifier::class;
+        $modifierClass = Modifiers::fromConfig()->default() ?: UniversalModifier::class;
 
         return $this->modifier = new $modifierClass();
     }

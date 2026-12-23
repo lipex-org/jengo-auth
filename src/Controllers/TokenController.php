@@ -13,7 +13,7 @@ class TokenController extends BaseAuthController
 {
     public function index(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowTokens', 'tokens')) {
+        if ($disabled = $this->ensureFeatureEnabled('tokens', 'tokens')) {
             return $disabled;
         }
 
@@ -34,7 +34,7 @@ class TokenController extends BaseAuthController
 
     public function create(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowTokens', 'tokens')) {
+        if ($disabled = $this->ensureFeatureEnabled('tokens', 'tokens')) {
             return $disabled;
         }
 
@@ -67,7 +67,7 @@ class TokenController extends BaseAuthController
 
     public function revoke(int|string $tokenId): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowTokens', 'tokens')) {
+        if ($disabled = $this->ensureFeatureEnabled('tokens', 'tokens')) {
             return $disabled;
         }
 

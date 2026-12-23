@@ -11,6 +11,7 @@ use Jengo\Auth\DTOs\AuthResponseData;
 use Jengo\Auth\Entities\User;
 use Jengo\Auth\Entities\UserIdentity;
 use Jengo\Auth\Forms\RegisterFormHandler;
+use Jengo\Auth\Support\EmailNormalizer;
 use Jengo\Base\Attributes\Validate;
 
 class RegisterController extends BaseAuthController
@@ -20,7 +21,7 @@ class RegisterController extends BaseAuthController
      */
     public function showRegister(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowRegistration', 'register')) {
+        if ($disabled = $this->ensureFeatureEnabled('registration', 'register')) {
             return $disabled;
         }
 
@@ -55,7 +56,7 @@ class RegisterController extends BaseAuthController
     #[Validate(RegisterFormHandler::class)]
     public function attemptRegister(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowRegistration', 'register')) {
+        if ($disabled = $this->ensureFeatureEnabled('registration', 'register')) {
             return $disabled;
         }
 
@@ -71,8 +72,8 @@ class RegisterController extends BaseAuthController
 
         $auth = auth();
 
-        // Check if email already registered (case-insensitive)
-        $existing = $auth->getUserIdentityModel()->where(['type' => 'email_password', 'name' => $email])->first();
+        // Check if email already registered
+        $existing = $auth->getUserIdentityModel()->findByEmail($email);
         if ($existing) {
             $data = new AuthResponseData(
                 action: 'register.validation_failed',
@@ -103,7 +104,7 @@ class RegisterController extends BaseAuthController
         $identity = new UserIdentity([
             'user_id' => $user->id,
             'type'    => 'email_password',
-            'name'    => $email,
+            'name'    => EmailNormalizer::normalize($email),
             'secret'  => $hashed,
         ]);
         $auth->getUserIdentityModel()->insert($identity);

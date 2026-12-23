@@ -15,7 +15,7 @@ class ApiAuthenticationTest extends TestCase
 {
     public function testRegisterAndLoginFlow(): void
     {
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
         $request = Services::request();
 
         // 1. Register via JSON payload

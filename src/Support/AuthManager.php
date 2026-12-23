@@ -87,18 +87,49 @@ class AuthManager
     public function getDefaultDriver(): string
     {
         $config = config('Auth');
-        $default = $this->defaultGuard ?? $config->defaultGuard ?? null;
+        $guards = (array) ($config->guards ?? []);
+
+        // A runtime default set via setDefaultDriver() always wins.
+        if ($this->defaultGuard !== null && $this->defaultGuard !== '') {
+            return $this->defaultGuard;
+        }
+
+        // New style: guards['default'] names the default guard.
+        if ($this->isGuardSelector($guards)) {
+            $default = $guards['default'];
+            if (is_string($default) && $default !== '') {
+                return $default;
+            }
+        }
+
+        $default = $config->defaultGuard ?? null;
 
         if ($default !== null && $default !== '') {
             return $default;
         }
 
-        $guards = (array) ($config->guards ?? []);
-        if (! empty($guards)) {
-            return (string) array_key_first($guards);
+        foreach ($guards as $name => $definition) {
+            if ($name === 'default' && $this->isGuardSelector($guards)) {
+                continue;
+            }
+            return (string) $name;
         }
 
         throw new RuntimeException("No default authentication guard is configured in the Auth configuration.");
+    }
+
+    /**
+     * Tell if guards['default'] is a selector instead of a guard definition.
+     */
+    protected function isGuardSelector(array $guards): bool
+    {
+        if (! isset($guards['default']) || ! is_string($guards['default']) || $guards['default'] === '') {
+            return false;
+        }
+
+        $selected = $guards['default'];
+
+        return $selected !== 'default' && array_key_exists($selected, $guards);
     }
 
     /**
@@ -117,6 +148,10 @@ class AuthManager
     public function guard(?string $name = null): GuardInterface
     {
         $configGuards = (array) (config('Auth')->guards ?? []);
+
+        if ($this->isGuardSelector($configGuards)) {
+            unset($configGuards['default']);
+        }
 
         // 1. Check custom instances and extensions if explicit name is provided
         if ($name !== null) {
@@ -630,6 +665,22 @@ class AuthManager
     public function social(): \Jengo\Auth\Social\SocialManager
     {
         return Services::social();
+    }
+
+    /**
+     * Access the opt-out feature switches from the Auth config.
+     */
+    public function features(): Features
+    {
+        return Features::fromConfig();
+    }
+
+    /**
+     * Access the response modifier settings from the Auth config.
+     */
+    public function modifiers(): Modifiers
+    {
+        return Modifiers::fromConfig();
     }
 }
 

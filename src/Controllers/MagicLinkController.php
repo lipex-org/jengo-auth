@@ -14,7 +14,7 @@ class MagicLinkController extends BaseAuthController
 {
     public function showMagicLink(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowMagicLink', 'magic_link')) {
+        if ($disabled = $this->ensureFeatureEnabled('magic_link', 'magic_link')) {
             return $disabled;
         }
 
@@ -35,7 +35,7 @@ class MagicLinkController extends BaseAuthController
     #[Validate(MagicLinkFormHandler::class)]
     public function sendLink(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowMagicLink', 'magic_link')) {
+        if ($disabled = $this->ensureFeatureEnabled('magic_link', 'magic_link')) {
             return $disabled;
         }
 
@@ -48,7 +48,7 @@ class MagicLinkController extends BaseAuthController
         $email = $form->getEmail();
 
         $auth = auth();
-        $identity = $auth->getUserIdentityModel()->where(['type' => 'email_password', 'name' => $email])->first();
+        $identity = $auth->getUserIdentityModel()->findByEmail($email);
 
         // Always return success message to prevent user enumeration
         if ($identity) {
@@ -91,7 +91,7 @@ class MagicLinkController extends BaseAuthController
 
     public function verifyLink(?string $token = null): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowMagicLink', 'magic_link')) {
+        if ($disabled = $this->ensureFeatureEnabled('magic_link', 'magic_link')) {
             return $disabled;
         }
 

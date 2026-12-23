@@ -14,7 +14,7 @@ class ForgotPasswordController extends BaseAuthController
 {
     public function showForgot(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowPasswordReset', 'forgot_password')) {
+        if ($disabled = $this->ensureFeatureEnabled('password_reset', 'forgot_password')) {
             return $disabled;
         }
 
@@ -35,7 +35,7 @@ class ForgotPasswordController extends BaseAuthController
     #[Validate(ForgotPasswordFormHandler::class)]
     public function sendResetLink(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowPasswordReset', 'forgot_password')) {
+        if ($disabled = $this->ensureFeatureEnabled('password_reset', 'forgot_password')) {
             return $disabled;
         }
 
@@ -48,7 +48,7 @@ class ForgotPasswordController extends BaseAuthController
         $email = $form->getEmail();
 
         $auth = auth();
-        $identity = $auth->getUserIdentityModel()->where(['type' => 'email_password', 'name' => $email])->first();
+        $identity = $auth->getUserIdentityModel()->findByEmail($email);
 
         // Always return success message to prevent user enumeration
         if ($identity) {

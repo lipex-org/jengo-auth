@@ -18,7 +18,7 @@ class InertiaAuthTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config('Auth')->responseModifier = InertiaModifier::class;
+        config('Auth')->modifiers['default'] = 'inertia';
     }
 
     public function testShowLoginThrowsExceptionWhenInertiaNotInstalled(): void

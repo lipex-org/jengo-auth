@@ -19,6 +19,10 @@ class TwoFactorSettingsController extends BaseAuthController
      */
     public function index(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('two_factor', 'two_factor')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         helper("Jengo\Base\Helpers\jengo");
         if (!$auth->check()) {
@@ -68,6 +72,10 @@ class TwoFactorSettingsController extends BaseAuthController
     #[Validate(TwoFactorEnrollStartFormHandler::class)]
     public function startEnrollment(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('two_factor', 'two_factor')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(
@@ -123,6 +131,10 @@ class TwoFactorSettingsController extends BaseAuthController
     #[Validate(TwoFactorEnrollConfirmFormHandler::class)]
     public function confirmEnrollment(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('two_factor', 'two_factor')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(
@@ -181,6 +193,10 @@ class TwoFactorSettingsController extends BaseAuthController
     #[Validate(TwoFactorUnenrollFormHandler::class)]
     public function unenroll(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('two_factor', 'two_factor')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(

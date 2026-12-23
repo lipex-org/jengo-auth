@@ -231,9 +231,17 @@ class TokenGuardTest extends TestCase
         \Config\Services::resetSingle('request');
     }
 
+    public function testTokenPrefixFallsBackToDeprecatedProperty(): void
+    {
+        config('Auth')->features['tokens']['prefix'] = 'jengo_pat_';
+        config('Auth')->tokenPrefix = 'legacy_pat_';
+
+        $this->assertSame('legacy_pat_', \Jengo\Auth\Support\Features::fromConfig()->get('tokens')['prefix']);
+    }
+
     public function testCustomTokenPrefixAndBranding(): void
     {
-        config('Auth')->tokenPrefix = 'acumen_pat_';
+        config('Auth')->features['tokens']['prefix'] = 'acumen_pat_';
         config('Auth')->branding = [
             'name'        => 'Acumen',
             'companyName' => 'Acumen Global Inc.',

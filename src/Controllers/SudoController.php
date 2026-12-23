@@ -19,6 +19,10 @@ class SudoController extends BaseAuthController
      */
     public function index(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('sudo', 'sudo')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(
@@ -77,6 +81,10 @@ class SudoController extends BaseAuthController
     #[Validate(SudoChallengeFormHandler::class)]
     public function challenge(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('sudo', 'sudo')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(
@@ -124,6 +132,10 @@ class SudoController extends BaseAuthController
     #[Validate(SudoVerifyFormHandler::class)]
     public function verify(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('sudo', 'sudo')) {
+            return $disabled;
+        }
+
         $auth = Services::auth();
         if (!$auth->check()) {
             $data = new AuthResponseData(
@@ -201,6 +213,10 @@ class SudoController extends BaseAuthController
      */
     public function exit(): ResponseInterface
     {
+        if ($disabled = $this->ensureFeatureEnabled('sudo', 'sudo')) {
+            return $disabled;
+        }
+
         Services::sudo()->deactivate();
 
         $redirectUrl = $this->request->getGet('redirect') 

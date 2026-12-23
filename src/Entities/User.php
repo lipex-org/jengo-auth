@@ -6,6 +6,7 @@ namespace Jengo\Auth\Entities;
 
 use DateTimeInterface;
 use Jengo\Auth\Authentication\DTOs\TokenResult;
+use Jengo\Auth\Support\EmailNormalizer;
 use Jengo\Base\Entities\BaseEntity;
 use Vima\Core\User\Fluent\UserDeny;
 use Vima\Core\User\Fluent\UserGet;
@@ -299,6 +300,8 @@ class User extends BaseEntity
         if (empty($email)) {
             throw new \RuntimeException('Cannot set password: user has no valid email address.');
         }
+
+        $email = EmailNormalizer::normalize((string) $email);
 
         $identityModel = auth()->getUserIdentityModel();
         $identity = $identityModel

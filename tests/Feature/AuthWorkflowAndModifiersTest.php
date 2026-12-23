@@ -46,7 +46,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
         });
 
         // 1. Register with JSON payload
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
 
         $request = Services::request();
         $request->setBody(json_encode([
@@ -90,20 +90,26 @@ class AuthWorkflowAndModifiersTest extends TestCase
 
     public function testFeatureFlagDisablesRegistrationAndReturns404(): void
     {
-        config('Auth')->allowRegistration = false;
-        config('Auth')->responseModifier = JsonModifier::class;
+        $config = config('Auth');
+        $originalFeatures = $config->features;
+        $originalModifiers = $config->modifiers;
+        $config->features['registration']['enabled'] = false;
+        $config->modifiers['default'] = 'json';
 
-        $request = Services::request();
-        $registerController = new RegisterController();
-        $registerController->initController($request, Services::response(), Services::logger());
+        try {
+            $request = Services::request();
+            $registerController = new RegisterController();
+            $registerController->initController($request, Services::response(), Services::logger());
 
-        $response = $registerController->showRegister();
-        $this->assertSame(404, $response->getStatusCode());
+            $response = $registerController->showRegister();
+            $this->assertSame(404, $response->getStatusCode());
 
-        $attemptResponse = $registerController->attemptRegister();
-        $this->assertSame(404, $attemptResponse->getStatusCode());
-
-        config('Auth')->allowRegistration = true;
+            $attemptResponse = $registerController->attemptRegister();
+            $this->assertSame(404, $attemptResponse->getStatusCode());
+        } finally {
+            $config->features = $originalFeatures;
+            $config->modifiers = $originalModifiers;
+        }
     }
 
     public function testPostLoginMfaActionPipelineAndStrict404OnFailure(): void
@@ -117,7 +123,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
             'password_confirm' => 'Secret1234!',
         ]));
 
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
         $registerController = new RegisterController();
         $registerController->initController($request, Services::response(), Services::logger());
         $registerController->attemptRegister();
@@ -171,7 +177,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
 
     public function testMagicLinkFlow(): void
     {
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
 
         // Register user
         $request = Services::request();
@@ -213,40 +219,50 @@ class AuthWorkflowAndModifiersTest extends TestCase
 
     public function testInertiaModifierThrowsExceptionWhenInertiaNotInstalled(): void
     {
-        config('Auth')->responseModifier = \Jengo\Auth\Modifiers\InertiaModifier::class;
-        config('Auth')->views['login'] = 'Pages/Auth/CustomLogin';
+        $config = config('Auth');
+        $originalModifiers = $config->modifiers;
+        $originalViewsLogin = $config->views['login'];
+        $config->modifiers['default'] = 'inertia';
+        $config->views['login'] = 'Pages/Auth/CustomLogin';
 
-        $request = Services::request();
-        $request->setHeader('X-Inertia', 'true');
-        $loginController = new LoginController();
-        $loginController->initController($request, Services::response(), Services::logger());
+        try {
+            $request = Services::request();
+            $request->setHeader('X-Inertia', 'true');
+            $loginController = new LoginController();
+            $loginController->initController($request, Services::response(), Services::logger());
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('The jengo/inertia package is required to use InertiaModifier. Run: composer require jengo/inertia');
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('The jengo/inertia package is required to use InertiaModifier. Run: composer require jengo/inertia');
 
-        $loginController->showLogin();
-
-        // Reset config
-        config('Auth')->views['login'] = 'Jengo\Auth\Views\login';
-        config('Auth')->responseModifier = \Jengo\Auth\Modifiers\StandardViewModifier::class;
+            $loginController->showLogin();
+        } finally {
+            $config->modifiers = $originalModifiers;
+            $config->views['login'] = $originalViewsLogin;
+        }
     }
 
     public function testFeatureFlagDisablesLoginAndReturns404(): void
     {
-        config('Auth')->allowLogin = false;
-        config('Auth')->responseModifier = JsonModifier::class;
+        $config = config('Auth');
+        $originalFeatures = $config->features;
+        $originalModifiers = $config->modifiers;
+        $config->features['login']['enabled'] = false;
+        $config->modifiers['default'] = 'json';
 
-        $request = Services::request();
-        $loginController = new LoginController();
-        $loginController->initController($request, Services::response(), Services::logger());
+        try {
+            $request = Services::request();
+            $loginController = new LoginController();
+            $loginController->initController($request, Services::response(), Services::logger());
 
-        $response = $loginController->showLogin();
-        $this->assertSame(404, $response->getStatusCode());
+            $response = $loginController->showLogin();
+            $this->assertSame(404, $response->getStatusCode());
 
-        $attemptResponse = $loginController->attemptLogin();
-        $this->assertSame(404, $attemptResponse->getStatusCode());
-
-        config('Auth')->allowLogin = true;
+            $attemptResponse = $loginController->attemptLogin();
+            $this->assertSame(404, $attemptResponse->getStatusCode());
+        } finally {
+            $config->features = $originalFeatures;
+            $config->modifiers = $originalModifiers;
+        }
     }
 
     public function testMultiActionPipelineSequentialExecution(): void
@@ -260,7 +276,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
             'password_confirm' => 'Secret1234!',
         ]));
 
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
         $registerController = new RegisterController();
         $registerController->initController($request, Services::response(), Services::logger());
         $registerController->attemptRegister();
@@ -358,7 +374,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
     {
         // 1. Configure EmailActivator for register
         config('Auth')->actions['register'] = \Jengo\Auth\Actions\EmailActivator::class;
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
 
         $request = Services::request();
         $request->setBody(json_encode([
@@ -412,7 +428,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
         // 1. Register and login user
         config('Auth')->actions['register'] = null;
         config('Auth')->actions['login'] = null;
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
 
         $request = Services::request();
         $request->setBody(json_encode([
@@ -482,7 +498,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
         $this->assertSame('sudo.exit', $exitData['action']);
 
         // 4. Test Sudo & TwoFactor with StandardViewModifier
-        config('Auth')->responseModifier = StandardViewModifier::class;
+        config('Auth')->modifiers['default'] = 'standard';
         $htmlResponse = $sudoController->index();
         // Since already active in sudo, it redirects
         $this->assertTrue($htmlResponse->getStatusCode() === 200 || $htmlResponse->isRedirect());
@@ -543,7 +559,7 @@ class AuthWorkflowAndModifiersTest extends TestCase
         ]));
 
         config('Auth')->actions['login'] = \Jengo\Auth\Actions\Email2FA::class;
-        config('Auth')->responseModifier = JsonModifier::class;
+        config('Auth')->modifiers['default'] = 'json';
 
         $registerController = new RegisterController();
         $registerController->initController($request, Services::response(), Services::logger());

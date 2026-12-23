@@ -13,6 +13,7 @@ use Jengo\Auth\Entities\User;
 use Jengo\Auth\Entities\UserToken;
 use Jengo\Auth\Models\UserModel;
 use Jengo\Auth\Models\UserTokenModel;
+use Jengo\Auth\Support\Features;
 
 class TokenGuard implements GuardInterface
 {
@@ -117,7 +118,7 @@ class TokenGuard implements GuardInterface
         ?DateTimeInterface $expiresAt = null,
         ?string $prefix = null
     ): TokenResult {
-        $prefix ??= (string) (config('Auth')->tokenPrefix ?? 'jengo_pat_');
+        $prefix ??= (string) (Features::fromConfig()->get('tokens')['prefix'] ?? 'jengo_pat_');
         $plainText = $prefix . bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $plainText);
 

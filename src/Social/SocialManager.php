@@ -7,6 +7,7 @@ namespace Jengo\Auth\Social;
 use CodeIgniter\Events\Events;
 use Config\Services;
 use InvalidArgumentException;
+use Jengo\Auth\Support\Features;
 use Jengo\Auth\Entities\User;
 use Jengo\Auth\Entities\UserIdentity;
 use Jengo\Auth\Social\Contracts\SocialProviderInterface;
@@ -42,7 +43,7 @@ class SocialManager
 
     public function __construct(?array $config = null)
     {
-        $this->config = $config ?? (array) (config('Auth')->social ?? []);
+        $this->config = $config ?? Features::fromConfig()->get('social');
     }
 
     /**
@@ -50,7 +51,8 @@ class SocialManager
      */
     public function isEnabled(): bool
     {
-        return (bool) ($this->config['enabled'] ?? true);
+        return (bool) ($this->config['enabled'] ?? true)
+            && Features::fromConfig()->enabled('social');
     }
 
     /**
@@ -210,9 +212,7 @@ class SocialManager
         // 2. Check if an account already exists with the same verified email (if enabled)
         $autoLink = (bool) ($this->config['auto_link_verified_email'] ?? true);
         if ($autoLink && !empty($socialUser->email)) {
-            $emailIdentity = $identityModel->where('type', 'email_password')
-                ->where('name', $socialUser->email)
-                ->first();
+            $emailIdentity = $identityModel->findByEmail($socialUser->email);
             if ($emailIdentity !== null) {
                 $existingUser = $userModel->find($emailIdentity->user_id);
                 if ($existingUser !== null) {
