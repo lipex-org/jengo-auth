@@ -6,6 +6,7 @@ namespace Jengo\Auth\Config;
 
 use CodeIgniter\Config\BaseService;
 use Jengo\Auth\Support\AuthManager;
+use Jengo\Auth\Support\Features;
 use Vima\Core\VimaManager;
 
 class Services extends BaseService
@@ -30,8 +31,7 @@ class Services extends BaseService
             return static::getSharedInstance('twoFactor');
         }
 
-        $config = config('Auth');
-        $customDrivers = (array) ($config->twoFactor['drivers'] ?? []);
+        $customDrivers = (array) (Features::fromConfig()->get('two_factor')['drivers'] ?? []);
 
         return new \Jengo\Auth\TwoFactor\TwoFactorManager($customDrivers);
     }

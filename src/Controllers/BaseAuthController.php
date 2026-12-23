@@ -53,9 +53,7 @@ abstract class BaseAuthController extends Controller
      */
     protected function isFeatureEnabled(string $feature): bool
     {
-        $config = config('Auth');
-
-        return (bool) ($config->$feature ?? true);
+        return auth()->features()->enabled($feature);
     }
 
     /**

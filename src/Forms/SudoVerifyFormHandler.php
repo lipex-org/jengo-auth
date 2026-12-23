@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jengo\Auth\Forms;
 
+use Jengo\Auth\Support\Features;
 use Jengo\Base\Validation\FormHandler;
 
 class SudoVerifyFormHandler extends FormHandler
@@ -41,6 +42,6 @@ class SudoVerifyFormHandler extends FormHandler
     {
         $data = $this->validated()->toArray();
 
-        return !empty($data['lifetime']) ? (int) $data['lifetime'] : (int) (config('Auth')->sudo['lifetime'] ?? 7200);
+        return !empty($data['lifetime']) ? (int) $data['lifetime'] : (int) (Features::fromConfig()->get('sudo')['lifetime'] ?? 7200);
     }
 }

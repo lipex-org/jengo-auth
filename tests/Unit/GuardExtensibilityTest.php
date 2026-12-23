@@ -159,6 +159,19 @@ class GuardExtensibilityTest extends TestCase
         $auth->guard('universal');
     }
 
+    public function testConfigRegisteredCustomGuardWithDefaultSelector(): void
+    {
+        config('Auth')->guards = [
+            'default' => 'custom',
+            'custom'  => MockCustomGuard::class,
+        ];
+
+        $auth = new \Jengo\Auth\Support\AuthManager();
+
+        $this->assertSame('custom', $auth->getDefaultDriver());
+        $this->assertInstanceOf(MockCustomGuard::class, $auth->guard());
+    }
+
     public function testThrowsExceptionWhenNoGuardsInConfig(): void
     {
         config('Auth')->guards = [];

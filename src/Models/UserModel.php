@@ -50,11 +50,16 @@ class UserModel extends Model
 
         // 2. Try identity (email, etc.)
         $identityModel = new UserIdentityModel();
-        $identity = $identityModel->groupStart()
-            ->where('name', $cleanLower)
-            ->orWhere('name', $clean)
-            ->groupEnd()
-            ->first();
+
+        if (str_contains($clean, '@')) {
+            $identity = $identityModel->findByEmail($clean);
+        } else {
+            $identity = $identityModel->groupStart()
+                ->where('name', $cleanLower)
+                ->orWhere('name', $clean)
+                ->groupEnd()
+                ->first();
+        }
 
         if ($identity) {
             return $this->find($identity->user_id);

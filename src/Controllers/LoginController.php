@@ -20,7 +20,7 @@ class LoginController extends BaseAuthController
      */
     public function showLogin(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowLogin', 'login')) {
+        if ($disabled = $this->ensureFeatureEnabled('login', 'login')) {
             return $disabled;
         }
 
@@ -59,7 +59,7 @@ class LoginController extends BaseAuthController
     #[Validate(LoginFormHandler::class)]
     public function attemptLogin(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowLogin', 'login')) {
+        if ($disabled = $this->ensureFeatureEnabled('login', 'login')) {
             return $disabled;
         }
 
@@ -73,7 +73,7 @@ class LoginController extends BaseAuthController
         $password = $form->getPassword();
 
         $remember = false;
-        if ($this->isFeatureEnabled('allowRemembering')) {
+        if ($this->isFeatureEnabled('remembering')) {
             $remember = $form->isRemember();
         }
 

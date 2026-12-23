@@ -113,11 +113,17 @@ class AuthInstaller extends AbstractInstaller
                 ];
 
                 ClassModifier::fromFile($targetConfig)
-                    ->upsertProperty('viewRenderer', 'inertia')
+                    ->mutateArrayProperty('modifiers', static function (array $modifiers): array {
+                        $universal = is_array($modifiers['universal'] ?? null) ? $modifiers['universal'] : [];
+                        $universal['renderer'] = 'inertia';
+                        $modifiers['universal'] = $universal;
+
+                        return $modifiers;
+                    })
                     ->upsertProperty('views', $inertiaViews)
                     ->saveTo($targetConfig);
 
-                CLI::write('  ' . CLI::color('✔', 'green') . ' Config/Auth.php viewRenderer set to [inertia] and views updated with Inertia component paths.');
+                CLI::write('  ' . CLI::color('✔', 'green') . ' Config/Auth.php modifiers.universal.renderer set to [inertia] and views updated with Inertia component paths.');
             }
 
             // Publish component stubs to client directory

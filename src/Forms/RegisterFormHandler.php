@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jengo\Auth\Forms;
 
+use Jengo\Auth\Support\EmailNormalizer;
 use Jengo\Base\Validation\FormHandler;
 
 class RegisterFormHandler extends FormHandler
@@ -42,7 +43,7 @@ class RegisterFormHandler extends FormHandler
     {
         $data = $this->validated()->toArray();
 
-        return strtolower(trim((string) $data['email']));
+        return EmailNormalizer::normalize((string) $data['email']);
     }
 
     public function getPassword(): string

@@ -8,6 +8,7 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Jengo\Auth\Contracts\ResponseModifierInterface;
 use Jengo\Auth\DTOs\AuthResponseData;
+use Jengo\Auth\Support\Modifiers;
 
 class UniversalModifier implements ResponseModifierInterface
 {
@@ -89,9 +90,9 @@ class UniversalModifier implements ResponseModifierInterface
 
     public function getViewRenderer(): string
     {
-        return $this->viewRenderer
-            ?? config('Auth')->viewRenderer
-            ?? 'standard';
+        $renderer = $this->viewRenderer ?? Modifiers::fromConfig()->renderer();
+
+        return is_string($renderer) && $renderer !== '' ? $renderer : 'standard';
     }
 
     public function setViewRenderer(?string $viewRenderer): self
@@ -108,7 +109,7 @@ class UniversalModifier implements ResponseModifierInterface
         }
 
         $configuredClass = $this->inertiaModifier
-            ?? config('Auth')->inertiaModifier
+            ?? Modifiers::fromConfig()->get('inertia')
             ?? InertiaModifier::class;
 
         return $this->inertiaModifier = new $configuredClass();
@@ -121,7 +122,7 @@ class UniversalModifier implements ResponseModifierInterface
         }
 
         $configuredClass = $this->jsonModifier
-            ?? config('Auth')->jsonModifier
+            ?? Modifiers::fromConfig()->get('json')
             ?? JsonModifier::class;
 
         return $this->jsonModifier = new $configuredClass();
@@ -134,7 +135,7 @@ class UniversalModifier implements ResponseModifierInterface
         }
 
         $configuredClass = $this->standardModifier
-            ?? config('Auth')->standardModifier
+            ?? Modifiers::fromConfig()->get('standard')
             ?? StandardViewModifier::class;
 
         return $this->standardModifier = new $configuredClass();

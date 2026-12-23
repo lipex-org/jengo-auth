@@ -6,6 +6,7 @@ namespace Jengo\Auth\Models;
 
 use CodeIgniter\Model;
 use Jengo\Auth\Entities\UserIdentity;
+use Jengo\Auth\Support\EmailNormalizer;
 
 class UserIdentityModel extends Model
 {
@@ -38,5 +39,24 @@ class UserIdentityModel extends Model
     public function findByTypeAndName(string $type, string $name): ?UserIdentity
     {
         return $this->where('type', $type)->where('name', $name)->first();
+    }
+
+    /**
+     * Find an email identity. Uses a case-insensitive lookup when the
+     * case_insensitive_emails feature is enabled so legacy mixed-case rows match.
+     */
+    public function findByEmail(string $email, string $type = 'email_password'): ?UserIdentity
+    {
+        $email = trim($email);
+
+        if (EmailNormalizer::isCaseInsensitive()) {
+            return $this->where('type', $type)
+                ->where('LOWER(name)', strtolower($email))
+                ->first();
+        }
+
+        return $this->where('type', $type)
+            ->where('name', $email)
+            ->first();
     }
 }

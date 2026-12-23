@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jengo\Auth\Forms;
 
+use Jengo\Auth\Support\EmailNormalizer;
 use Jengo\Base\Validation\FormHandler;
 
 class MagicLinkFormHandler extends FormHandler
@@ -23,6 +24,6 @@ class MagicLinkFormHandler extends FormHandler
     {
         $data = $this->validated()->toArray();
 
-        return strtolower(trim((string) $data['email']));
+        return EmailNormalizer::normalize((string) $data['email']);
     }
 }

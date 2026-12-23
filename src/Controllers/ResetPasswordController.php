@@ -14,7 +14,7 @@ class ResetPasswordController extends BaseAuthController
 {
     public function showReset(?string $token = null): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowPasswordReset', 'reset_password')) {
+        if ($disabled = $this->ensureFeatureEnabled('password_reset', 'reset_password')) {
             return $disabled;
         }
 
@@ -40,7 +40,7 @@ class ResetPasswordController extends BaseAuthController
     #[Validate(ResetPasswordFormHandler::class)]
     public function attemptReset(): ResponseInterface
     {
-        if ($disabled = $this->ensureFeatureEnabled('allowPasswordReset', 'reset_password')) {
+        if ($disabled = $this->ensureFeatureEnabled('password_reset', 'reset_password')) {
             return $disabled;
         }
 

@@ -28,16 +28,21 @@ class Auth extends BaseConfig
     /**
      * Default authentication guard ('universal', 'session', 'token', or custom guard name).
      */
+    /**
+     * @deprecated Use $guards['default'] instead.
+     */
     public string $defaultGuard = "universal";
 
     /**
      * Available guard drivers mapping.
+     * The `default` key names the default guard. Other keys map a guard name to its class.
      * Developers can register their own custom Guard classes here or dynamically via auth()->extend().
      */
     public array $guards = [
-        "universal" => UniversalGuard::class,
-        "session" => SessionGuard::class,
-        "token" => TokenGuard::class,
+        'default'   => 'universal',
+        'universal' => UniversalGuard::class,
+        'session'   => SessionGuard::class,
+        'token'     => TokenGuard::class,
     ];
 
     /**
@@ -50,44 +55,150 @@ class Auth extends BaseConfig
     ];
 
     /**
-     * Personal Access Token prefix formatting (e.g. 'jengo_pat_', 'acumen_pat_', 'acumen/pat/').
+     * @deprecated Use $features['tokens']['prefix'] instead.
      */
     public string $tokenPrefix = 'jengo_pat_';
 
     /**
-     * Feature toggles.
+     * Opt-out feature switches.
+     * Each feature is an array whose first key is `enabled` (true/false).
+     */
+    public array $features = [
+        'case_insensitive_emails' => [
+            'enabled' => true,
+        ],
+        'login' => [
+            'enabled' => true,
+        ],
+        'registration' => [
+            'enabled' => true,
+        ],
+        'password_reset' => [
+            'enabled' => true,
+        ],
+        'magic_link' => [
+            'enabled' => true,
+        ],
+        'remembering' => [
+            'enabled' => true,
+        ],
+        'tokens' => [
+            'enabled' => true,
+            'prefix'  => 'jengo_pat_',
+        ],
+        'social' => [
+            'enabled'                  => true,
+            'auto_link_verified_email' => true,
+            'providers' => [
+                'google' => [
+                    'enabled'       => false,
+                    'driver'        => GoogleProvider::class,
+                    'client_id'     => '',
+                    'client_secret' => '',
+                    'scopes'        => ['openid', 'profile', 'email'],
+                ],
+                'github' => [
+                    'enabled'       => false,
+                    'driver'        => GitHubProvider::class,
+                    'client_id'     => '',
+                    'client_secret' => '',
+                    'scopes'        => ['user:email', 'read:user'],
+                ],
+            ],
+        ],
+        'sudo' => [
+            'enabled'  => true,
+            'lifetime' => 7200, // 2 hours
+            'factors'  => ['passkey', 'totp', 'password', 'email_otp', 'recovery_code'],
+        ],
+        'two_factor' => [
+            'enabled' => true,
+            'drivers' => [
+                'passkey'       => PasskeyDriver::class,
+                'totp'          => TotpDriver::class,
+                'email_otp'     => EmailOtpDriver::class,
+                'recovery_code' => RecoveryCodeDriver::class,
+                'password'      => PasswordDriver::class,
+            ],
+            'default' => 'passkey',
+        ],
+    ];
+
+    /**
+     * @deprecated Use $features['login']['enabled'] instead.
      */
     public bool $allowLogin = true;
+
+    /**
+     * @deprecated Use $features['registration']['enabled'] instead.
+     */
     public bool $allowRegistration = true;
+
+    /**
+     * @deprecated Use $features['magic_link']['enabled'] instead.
+     */
     public bool $allowMagicLink = true;
+
+    /**
+     * @deprecated Use $features['password_reset']['enabled'] instead.
+     */
     public bool $allowPasswordReset = true;
+
+    /**
+     * @deprecated Use $features['remembering']['enabled'] instead.
+     */
     public bool $allowRemembering = true;
+
+    /**
+     * @deprecated Use $features['tokens']['enabled'] instead.
+     */
     public bool $allowTokens = true;
+
+    /**
+     * @deprecated Use $features['social']['enabled'] instead.
+     */
     public bool $allowSocial = true;
 
     /**
-     * The response modifier class to format controller responses.
-     * Built-in options:
-     * - UniversalModifier::class (Auto-detects modifier based on request headers: Inertia, JSON, or Standard Views)
-     * - StandardViewModifier::class (Traditional CI4 Views & HTML Flash redirects)
-     * - JsonModifier::class (JSON REST APIs)
-     * - InertiaModifier::class (Inertia.js SPA responses)
+     * Response modifiers configuration.
+     * - default: key of the main modifier that formats controller responses ('universal' by default)
+     * - universal: class and options for the universal modifier
+     * - inertia, json, standard: modifiers used by the universal modifier for each request type
+     */
+    public array $modifiers = [
+        'default' => 'universal',
+        'universal' => [
+            'class'    => UniversalModifier::class,
+            'renderer' => 'standard',
+        ],
+        'inertia'  => InertiaModifier::class,
+        'json'     => JsonModifier::class,
+        'standard' => StandardViewModifier::class,
+    ];
+
+    /**
+     * @deprecated Use $modifiers['default'] instead.
      */
     public string $responseModifier = UniversalModifier::class;
 
     /**
-     * View renderer mode when using UniversalModifier for full-page browser requests (Accept: text/html).
-     * Options: 'standard' (Traditional CI4 HTML views) or 'inertia' (Inertia.js SPA HTML shell).
-     * Defaults to 'standard'. When a starter kit is installed, AuthInstaller configures this to 'inertia'.
+     * @deprecated Use $modifiers['universal']['renderer'] instead.
      */
     public string $viewRenderer = 'standard';
 
     /**
-     * Modifiers used by UniversalModifier when dynamically routing responses.
-     * Can be overridden with custom modifier implementations.
+     * @deprecated Use $modifiers['inertia'] instead.
      */
     public string $inertiaModifier = InertiaModifier::class;
+
+    /**
+     * @deprecated Use $modifiers['json'] instead.
+     */
     public string $jsonModifier = JsonModifier::class;
+
+    /**
+     * @deprecated Use $modifiers['standard'] instead.
+     */
     public string $standardModifier = StandardViewModifier::class;
 
     /**
@@ -112,6 +223,8 @@ class Auth extends BaseConfig
 
     /**
      * Multi-Factor / Two-Factor Authentication configuration.
+     *
+     * @deprecated Use $features['two_factor'] instead.
      */
     public array $twoFactor = [
         "enabled" => true,
@@ -127,6 +240,8 @@ class Auth extends BaseConfig
 
     /**
      * Sudo Mode (Step-up privileged action re-verification) configuration.
+     *
+     * @deprecated Use $features['sudo'] instead.
      */
     public array $sudo = [
         "enabled"  => true,
@@ -137,6 +252,8 @@ class Auth extends BaseConfig
     /**
      * Social / OAuth2 Providers configuration.
      * Values can be set directly or populated dynamically via CI4 environment variables.
+     *
+     * @deprecated Use $features['social'] instead.
      */
     public array $social = [
         'enabled'                  => true,

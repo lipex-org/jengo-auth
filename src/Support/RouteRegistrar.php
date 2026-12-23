@@ -78,17 +78,19 @@ class RouteRegistrar
         $options = static::$lastOptions;
         $only = (array) ($options['only'] ?? []);
         $except = (array) ($options['except'] ?? []);
-        $config = config('Auth');
+        $features = Features::fromConfig();
 
         $configFlag = match ($flow) {
-            'login'           => (bool) ($config->allowLogin ?? true),
-            'register'        => (bool) ($config->allowRegistration ?? true),
-            'password-reset'  => (bool) ($config->allowPasswordReset ?? true),
-            'magic-link'      => (bool) ($config->allowMagicLink ?? true),
-            'tokens'          => (bool) ($config->allowTokens ?? true),
-            'social'          => (bool) ($config->allowSocial ?? ($config->social['enabled'] ?? true)),
-            'identities'      => (bool) ($config->allowSocial ?? ($config->social['enabled'] ?? true)),
-            'action', 'sudo', 'two-factor', 'set-password' => true,
+            'login'           => $features->enabled('login'),
+            'register'        => $features->enabled('registration'),
+            'password-reset'  => $features->enabled('password_reset'),
+            'magic-link'      => $features->enabled('magic_link'),
+            'tokens'          => $features->enabled('tokens'),
+            'social',
+            'identities'      => $features->enabled('social'),
+            'sudo'            => $features->enabled('sudo'),
+            'two-factor'      => $features->enabled('two_factor'),
+            'action', 'set-password' => true,
             default           => true,
         };
 
@@ -240,7 +242,6 @@ class RouteRegistrar
     public static function social(RouteCollection $routes, array $options = []): void
     {
         $options['only'] = ['social'];
-        $options['allowSocial'] = true;
         static::routes($routes, $options);
     }
 
@@ -278,6 +279,7 @@ class RouteRegistrar
     {
         $only = (array) ($options['only'] ?? []);
         $except = (array) ($options['except'] ?? []);
+        $features = Features::fromConfig();
 
         // Merge paths and controllers
         $defaultPaths = [
@@ -319,7 +321,7 @@ class RouteRegistrar
         $logoutMethod = strtolower((string) ($options['logoutMethod'] ?? ($options['allowGetLogout'] ?? false ? 'get' : null) ?? 'post'));
 
         // 1. Login & Logout
-        if (static::isFlowEnabled('login', $only, $except, (bool) ($config->allowLogin ?? true))) {
+        if (static::isFlowEnabled('login', $only, $except, $features->enabled('login'))) {
             static::$publishedFlows[] = 'login';
             $loginCtrl = $controllers['login'] ?? LoginController::class;
             $pathLogin = trim((string) ($paths['login'] ?? 'login'), '/');
@@ -351,7 +353,7 @@ class RouteRegistrar
         }
 
         // 2. Registration
-        if (static::isFlowEnabled('register', $only, $except, (bool) ($config->allowRegistration ?? true))) {
+        if (static::isFlowEnabled('register', $only, $except, $features->enabled('registration'))) {
             static::$publishedFlows[] = 'register';
             $regCtrl = $controllers['register'] ?? RegisterController::class;
             $pathRegister = trim((string) ($paths['register'] ?? 'register'), '/');
@@ -371,7 +373,7 @@ class RouteRegistrar
         }
 
         // 3. Password Reset
-        if (static::isFlowEnabled('password-reset', $only, $except, (bool) ($config->allowPasswordReset ?? true))) {
+        if (static::isFlowEnabled('password-reset', $only, $except, $features->enabled('password_reset'))) {
             static::$publishedFlows[] = 'password-reset';
             $forgotCtrl = $controllers['forgot-password'] ?? $controllers['password-reset'] ?? ForgotPasswordController::class;
             $resetCtrl = $controllers['reset-password'] ?? $controllers['password-reset'] ?? ResetPasswordController::class;
@@ -387,7 +389,7 @@ class RouteRegistrar
         }
 
         // 4. Magic Link
-        if (static::isFlowEnabled('magic-link', $only, $except, (bool) ($config->allowMagicLink ?? true))) {
+        if (static::isFlowEnabled('magic-link', $only, $except, $features->enabled('magic_link'))) {
             static::$publishedFlows[] = 'magic-link';
             $magicCtrl = $controllers['magic-link'] ?? MagicLinkController::class;
             $pathMagic = trim((string) ($paths['magic-link'] ?? 'magic-link'), '/');
@@ -412,7 +414,7 @@ class RouteRegistrar
         }
 
         // 6. Sudo Mode
-        if (static::isFlowEnabled('sudo', $only, $except, true)) {
+        if (static::isFlowEnabled('sudo', $only, $except, $features->enabled('sudo'))) {
             static::$publishedFlows[] = 'sudo';
             $sudoCtrl = $controllers['sudo'] ?? SudoController::class;
             $pathSudo = trim((string) ($paths['sudo'] ?? 'auth/sudo'), '/');
@@ -424,7 +426,7 @@ class RouteRegistrar
         }
 
         // 7. Two-Factor Settings & Enrollment
-        if (static::isFlowEnabled('two-factor', $only, $except, true)) {
+        if (static::isFlowEnabled('two-factor', $only, $except, $features->enabled('two_factor'))) {
             static::$publishedFlows[] = 'two-factor';
             $twoFactorCtrl = $controllers['two-factor'] ?? TwoFactorSettingsController::class;
             $pathTwoFactor = trim((string) ($paths['two-factor'] ?? 'user/two-factor'), '/');
@@ -436,7 +438,7 @@ class RouteRegistrar
         }
 
         // 8. Personal Access Tokens
-        if (static::isFlowEnabled('tokens', $only, $except, (bool) ($config->allowTokens ?? true))) {
+        if (static::isFlowEnabled('tokens', $only, $except, $features->enabled('tokens'))) {
             static::$publishedFlows[] = 'tokens';
             $tokenCtrl = $controllers['tokens'] ?? TokenController::class;
             $pathTokens = trim((string) ($paths['tokens'] ?? 'tokens'), '/');
@@ -449,8 +451,7 @@ class RouteRegistrar
         }
 
         // 9. Social / OAuth Authentication
-        $socialEnabled = (bool) ($config->allowSocial ?? ($config->social['enabled'] ?? true));
-        if (static::isFlowEnabled('social', $only, $except, $socialEnabled)) {
+        if (static::isFlowEnabled('social', $only, $except, $features->enabled('social'))) {
             static::$publishedFlows[] = 'social';
             $socialCtrl = $controllers['social'] ?? OAuthController::class;
             $pathSocial = trim((string) ($paths['social'] ?? 'oauth'), '/');
@@ -470,8 +471,7 @@ class RouteRegistrar
         }
 
         // 11. User Identity Management & Unlinking
-        $identitiesEnabled = (bool) ($config->allowSocial ?? ($config->social['enabled'] ?? true));
-        if (static::isFlowEnabled('identities', $only, $except, $identitiesEnabled)) {
+        if (static::isFlowEnabled('identities', $only, $except, $features->enabled('social'))) {
             static::$publishedFlows[] = 'identities';
             $identityCtrl = $controllers['identities'] ?? IdentityController::class;
             $pathIdentities = trim((string) ($paths['identities'] ?? 'identities'), '/');

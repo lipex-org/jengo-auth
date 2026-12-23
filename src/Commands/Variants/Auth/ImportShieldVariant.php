@@ -11,6 +11,7 @@ use Jengo\Auth\Entities\User;
 use Jengo\Auth\Entities\UserIdentity;
 use Jengo\Auth\Models\UserIdentityModel;
 use Jengo\Auth\Models\UserModel;
+use Jengo\Auth\Support\EmailNormalizer;
 use Jengo\Base\Commands\Contracts\CommandVariantInterface;
 use Vima\Core\Role\Entities\Role;
 
@@ -98,10 +99,15 @@ class ImportShieldVariant implements CommandVariantInterface
             if (! $isDryRun) {
                 $existing = $identityModel->where('user_id', $si['user_id'])->where('type', $si['type'])->first();
                 if (! $existing) {
+                    $name = $si['name'] ?? null;
+                    if ($si['type'] === 'email_password' && is_string($name)) {
+                        $name = EmailNormalizer::normalize($name);
+                    }
+
                     $identity = new UserIdentity([
                         'user_id'      => $si['user_id'],
                         'type'         => $si['type'],
-                        'name'         => $si['name'] ?? null,
+                        'name'         => $name,
                         'secret'       => $si['secret'],
                         'secret2'      => $si['secret2'] ?? null,
                         'expires'      => $si['expires'] ?? null,
